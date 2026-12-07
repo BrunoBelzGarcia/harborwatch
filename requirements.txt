@@ -1,2 +1,7 @@
-openai==2.54.0
-PyYAML>=6,<7
+# Runtime dependency
+openai>=1.0
+PyYAML>=6.0
+
+# Testing and static analysis (development)
+pytest>=7.0
+semgrep>=1.0

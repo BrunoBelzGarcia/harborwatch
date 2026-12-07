@@ -3,5 +3,7 @@
 security_log*
 .env
 .env.*
+.venv/
 .ipynb_checkpoints/
 __pycache__/
+.pytest_cache/

@@ -1,0 +1,8 @@
+title: Suspicious Service Account Creation with Root Privileges
+logsource:
+  category: authentication
+  product: linux
+detection:
+  selection:
+    - message: 'new user: name=svc_backdoor, UID=0, GID=0'
+  condition: selection

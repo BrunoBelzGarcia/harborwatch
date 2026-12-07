@@ -1,25 +1,41 @@
 # HarborWatch
 
-HarborWatch reviews security log entries with Qwen Coder. For each entry, it checks the model's JSON response and records a label, severity, and short reason. The Lab 6 notebook writes CSV and JSON results and asks Qwen to draft a Sigma rule from entries it flags. UNKNOWN with severity 0 means the request failed or the reply could not be validated.
+HarborWatch uses Qwen Coder to triage security logs from the command line. It classifies each entry, records a severity and reason, and can draft a Sigma detection rule from the highest-severity findings.
 
-## Run Lab 6
+## Setup
 
-1. Place the course's `ssh_auth_log.txt` beside `HarborWatch_Lab6.ipynb` in Jupyter.
-2. Run the setup cells to install `openai` and `pyyaml`. Enter the instructor-provided HTTPS API endpoint ending in `/v1`, enter the API key in the hidden prompt, and select the assigned Qwen Coder model.
-3. Run the triage and batch cells, then save `triage_results.csv`, `triage_results.json`, and `detection_rule.txt`.
+Use Python 3.12, as in CI, and an OpenAI-compatible Qwen endpoint.
 
-The notebook accepts `QWEN_BASE_URL`, `QWEN_API_KEY`, and `QWEN_MODEL` from the runtime environment. Keep credentials out of the notebook and review logs and outputs for private data before publishing.
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Review the output
+Set `QWEN_BASE_URL` to the model endpoint ending in `/v1`, and set `QWEN_API_KEY` in your current shell. Use your shell's hidden input prompt or a session secret for the key. Set `QWEN_MODEL` if your endpoint requires an explicit model ID. Otherwise, HarborWatch uses the first listed model.
 
-Labels help prioritize review. Check each finding against the source event before acting on it. Review the Sigma rule's event source, field mapping, and conditions before using it in a detection system.
+## Triage a log
 
-The batch treats log text as untrusted input. An offline check verifies that log text stays in a JSON data field. Offline tests also cover fenced JSON, invalid replies, invalid input, and batch ordering.
+```bash
+python logtriage.py --help
+python logtriage.py --input ssh_auth_log.txt --output results.csv --json results.json --rule sigma --rule-out rule.txt
+```
 
-## Lab 5
+Use a UTF-8 text file with one log entry per line. Blank lines are skipped. By default the CLI reads up to 200 entries and makes four requests in parallel. Lower `--max-workers` on a shared endpoint and use `--limit 25` for a shorter run.
 
-`HarborWatch.ipynb` contains the original Windows Security event workflow. `assessment.md` records that run and identifies model claims the Windows CSV could not support.
+Each result includes the original entry, a label, a severity from 1 to 5, and a reason. `UNKNOWN` with severity 0 means the request failed or the response did not pass validation. Labels help prioritize review. Confirm findings against the source logs and check generated detection rules against your log fields and representative events before deploying them.
 
-## License
+## Verification
+
+```bash
+python -m pytest
+semgrep scan --config auto logtriage.py
+```
+
+The tests inject a fake model and work offline. GitHub Actions runs the tests and Semgrep on pushes and pull requests.
+
+## Project history
+
+- [Lab 5 notebook](HarborWatch.ipynb) and [assessment](assessment.md)
+- [Lab 6 notebook](HarborWatch_Lab6.ipynb), [CSV](triage_results.csv), [JSON](triage_results.json), and [Sigma rule](detection_rule.txt)
+- [Capstone demo](DEMO.md)
 
 MIT. See [LICENSE](LICENSE).
